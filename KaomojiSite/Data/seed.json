@@ -1,0 +1,83 @@
+[
+  {
+    "name": "Happy",
+    "slug": "happy",
+    "description": "Smiles, cheers, and celebration faces for good news and good moods.",
+    "kaomojis": [
+      {
+        "text": "(^▽^)",
+        "tags": "smile,joy"
+      },
+      {
+        "text": "\\(^o^)/",
+        "tags": "cheer,celebrate"
+      },
+      {
+        "text": "(*^‿^*)",
+        "tags": "smile,content"
+      },
+      {
+        "text": "٩(◕‿◕)۶",
+        "tags": "excited,cheer"
+      },
+      {
+        "text": "\\(≧▽≦)/",
+        "tags": "celebrate,excited"
+      }
+    ]
+  },
+  {
+    "name": "Cute",
+    "slug": "cute",
+    "description": "Sweet, soft faces for friendly messages and good vibes.",
+    "kaomojis": [
+      {
+        "text": "(◕‿◕✿)",
+        "tags": "flower,sweet"
+      },
+      {
+        "text": "ʕ•ᴥ•ʔ",
+        "tags": "bear,animal"
+      },
+      {
+        "text": "(˘▾˘)",
+        "tags": "content,soft"
+      },
+      {
+        "text": "(づ｡◕‿‿◕｡)づ",
+        "tags": "hug,sweet"
+      },
+      {
+        "text": "(｡•́‿•̀｡)",
+        "tags": "shy,sweet"
+      }
+    ]
+  },
+  {
+    "name": "Sad",
+    "slug": "sad",
+    "description": "Faces for bad days, disappointment, and tearful moments.",
+    "kaomojis": [
+      {
+        "text": "(╥﹏╥)",
+        "tags": "cry,upset"
+      },
+      {
+        "text": "(;_;)",
+        "tags": "cry,tears"
+      },
+      {
+        "text": "(T_T)",
+        "tags": "cry,tears"
+      },
+      {
+        "text": "(｡•́︿•̀｡)",
+        "tags": "disappointed,down"
+      },
+      {
+        "text": "(ಥ﹏ಥ)",
+        "tags": "heartbroken,cry"
+      }
+    ]
+  }
+]

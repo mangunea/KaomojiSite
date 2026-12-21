@@ -26,9 +26,11 @@ namespace KaomojiSite.Data
             {
                 e.Property(k => k.Text).HasMaxLength(100).IsRequired();
                 e.Property(k => k.Tags).HasMaxLength(200);
+                // Store the enum as readable text ("Approved") rather than a number.
                 e.Property(k => k.Status).HasConversion<string>().HasMaxLength(20);
                 e.HasIndex(k => k.Text).IsUnique();
 
+                // One category has many kaomoji. Deleting a category deletes its faces.
                 e.HasOne(k => k.Category)
                  .WithMany(c => c.Kaomojis)
                  .HasForeignKey(k => k.CategoryId)
