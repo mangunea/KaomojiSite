@@ -7,6 +7,12 @@
 <h1>Kaomoji</h1>
 <p>Pick a category</p>
 
+<form method="get" asp-page="/Search" role="search" class="search-form">
+    <input type="search" name="q" maxlength="50"
+           placeholder="Search: cry, cat, happy" aria-label="Search kaomoji" />
+    <button type="submit">Search</button>
+</form>
+
 <div class="kaomoji-grid">
     @foreach (var c in Model.Categories)
     {

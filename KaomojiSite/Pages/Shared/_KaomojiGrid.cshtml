@@ -1,0 +1,9 @@
+﻿@model IEnumerable<KaomojiSite.Models.Kaomoji>
+
+<div class="kaomoji-grid">
+    @foreach (var k in Model)
+    {
+        @* Razor HTML-encodes @k.Text, so special characters are safe. *@
+        <button type="button" class="kaomoji-card" data-text="@k.Text">@k.Text</button>
+    }
+</div>

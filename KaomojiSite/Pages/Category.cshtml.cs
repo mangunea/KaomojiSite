@@ -13,6 +13,8 @@ public class CategoryModel : PageModel
     public CategoryModel(AppDbContext db) => _db = db;
 
     public Category Category { get; private set; } = null!;
+    // Distinct tags used by this category's faces, for the tag links.
+    public List<string> Tags { get; private set; } = new();
 
     public async Task<IActionResult> OnGetAsync(string slug)
     {
@@ -29,6 +31,12 @@ public class CategoryModel : PageModel
         }
 
         Category = category;
+        Tags = category.Kaomojis
+        .SelectMany(k => k.Tags.Split(',',
+            StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        .Distinct()
+        .OrderBy(t => t)
+        .ToList();
         return Page();
     }
 }

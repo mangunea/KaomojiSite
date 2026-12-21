@@ -7,14 +7,14 @@
 
 <h1>@Model.Category.Name</h1>
 <p>@Model.Category.Description</p>
-
-<div class="kaomoji-grid">
-    @foreach (var k in Model.Category.Kaomojis)
+<p class="tag-list">
+    @foreach (var t in Model.Tags)
     {
-        @* Razor HTML-encodes @k.Text automatically, so characters like < > & and @ are safe. *@
-        <button type="button" class="kaomoji-card" data-text="@k.Text">@k.Text</button>
+        <a class="tag" asp-page="/Search" asp-route-q="@t">#@t</a>
     }
-</div>
+</p>
+
+<partial name="_KaomojiGrid" model="Model.Category.Kaomojis" />
 
 @section Scripts {
     <script src="~/js/copy.js" asp-append-version="true"></script>

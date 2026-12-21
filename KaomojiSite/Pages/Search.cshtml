@@ -1,0 +1,31 @@
+﻿@page "/search"
+@model SearchModel
+@{
+    ViewData["Title"] = string.IsNullOrWhiteSpace(Model.Q)
+        ? "Search Kaomoji"
+        : $"Search results for {Model.Q} - Kaomoji";
+}
+
+<h1>Search</h1>
+
+<form method="get" role="search" class="search-form">
+    <input type="search" name="q" value="@Model.Q" maxlength="50"
+           placeholder="Try: cry, cat, happy" aria-label="Search kaomoji" />
+    <button type="submit">Search</button>
+</form>
+
+@if (!string.IsNullOrWhiteSpace(Model.Q))
+{
+    if (Model.Results.Count == 0)
+    {
+        <p>No faces found for "@Model.Q". Try a simpler word like "cry" or "happy".</p>
+    }
+    else
+    {
+        <partial name="_KaomojiGrid" model="Model.Results" />
+    }
+}
+
+@section Scripts {
+    <script src="~/js/copy.js" asp-append-version="true"></script>
+}
