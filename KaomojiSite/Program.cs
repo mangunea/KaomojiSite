@@ -40,3 +40,5 @@ app.MapRazorPages()
    .WithStaticAssets();
 
 app.Run();
+// Lets the test project start the real app in memory (WebApplicationFactory<Program>).
+public partial class Program { }
