@@ -5,7 +5,7 @@
         public int Id { get; set; }
         public string Text { get; set; } = string.Empty;
 
-        //tags for category sorting
+        //tags for category sorting so that a face doesnt have to be only in one category   
         public string Tags { get; set; } = string.Empty;
 
         //status of the kaomoji

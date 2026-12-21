@@ -1,0 +1,39 @@
+﻿using KaomojiSite.Models;
+using Microsoft.EntityFrameworkCore;
+
+namespace KaomojiSite.Data
+{
+    public class AppDbContext : DbContext
+    {
+        public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
+
+        //row for each category and kaomoji
+
+        public DbSet<Category> Categories => Set<Category>();
+        public DbSet<Kaomoji> Kaomojis => Set<Kaomoji>();
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<Category>(e =>
+            {
+                e.Property(c => c.Name).HasMaxLength(50).IsRequired();
+                e.Property(c => c.Slug).HasMaxLength(50).IsRequired();
+                e.Property(c => c.Description).HasMaxLength(500);
+                e.HasIndex(c => c.Slug).IsUnique();
+            });
+
+            modelBuilder.Entity<Kaomoji>(e =>
+            {
+                e.Property(k => k.Text).HasMaxLength(100).IsRequired();
+                e.Property(k => k.Tags).HasMaxLength(200);
+                e.Property(k => k.Status).HasConversion<string>().HasMaxLength(20);
+                e.HasIndex(k => k.Text).IsUnique();
+
+                e.HasOne(k => k.Category)
+                 .WithMany(c => c.Kaomojis)
+                 .HasForeignKey(k => k.CategoryId)
+                 .OnDelete(DeleteBehavior.Cascade);
+            });
+        }
+    }
+}
