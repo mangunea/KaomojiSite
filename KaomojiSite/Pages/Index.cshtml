@@ -1,10 +1,15 @@
 ﻿@page
 @model IndexModel
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "Kaomoji - Copy and Paste Japanese Text Faces";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<h1>Kaomoji</h1>
+<p>Pick a category</p>
+
+<div class="kaomoji-grid">
+    @foreach (var c in Model.Categories)
+    {
+        <a class="kaomoji-card" asp-page="/Category" asp-route-slug="@c.Slug">@c.Name</a>
+    }
 </div>
