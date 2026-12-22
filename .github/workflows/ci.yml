@@ -3,9 +3,9 @@ name: CI
 # Run on every push to main and on every pull request targeting main.
 on:
   push:
-    branches: [main]
+    branches: [master]
   pull_request:
-    branches: [main]
+    branches: [master]
 
 # Least privilege: this workflow only needs to read the repo.
 permissions:
@@ -27,7 +27,7 @@ jobs:
       - name: Build
         run: dotnet build --no-restore -c Release
 
-      - name: Test
+      - name: Test  
         run: dotnet test --no-build -c Release --verbosity normal
 
   docker-build:
