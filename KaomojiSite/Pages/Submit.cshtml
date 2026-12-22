@@ -1,0 +1,39 @@
+﻿@page
+@model KaomojiSite.Pages.SubmitModel
+@{
+	ViewData["Title"] = "Submit a Kaomoji";
+}
+
+<h1>Submit a kaomoji</h1>
+<p>Know a good one that's missing? Send it in. Every submission is reviewed before it appears.</p>
+
+@if (Model.Submitted)
+{
+    <div class="notice" role="status">Thanks! Your submission is waiting for review.</div>
+}
+
+<form method="post" class="submit-form">
+    <div asp-validation-summary="ModelOnly" class="field-error"></div>
+
+    <label asp-for="Input.Text"></label>
+    <input asp-for="Input.Text" maxlength="200" autocomplete="off" />
+    <span asp-validation-for="Input.Text" class="field-error"></span>
+
+    <label asp-for="Input.CategoryId"></label>
+    <select asp-for="Input.CategoryId" asp-items="Model.Categories">
+        <option value="">Choose a category...</option>
+    </select>
+    <span asp-validation-for="Input.CategoryId" class="field-error"></span>
+
+    <label asp-for="Input.Tags"></label>
+    <input asp-for="Input.Tags" maxlength="200" placeholder="e.g. cry, sad" autocomplete="off" />
+    <span asp-validation-for="Input.Tags" class="field-error"></span>
+
+
+    <div class="hp" aria-hidden="true">
+        <label asp-for="Input.Website">Leave this empty</label>
+        <input asp-for="Input.Website" tabindex="-1" autocomplete="off" />
+    </div>
+
+    <button type="submit">Submit</button>
+</form>

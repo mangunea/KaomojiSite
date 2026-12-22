@@ -1,2 +1,2 @@
 # KaomojiSite
-![CI](https://github.com/YOUR-USERNAME/YOUR-REPO/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/mangunea/KaomojiSite/actions/workflows/ci.yml/badge.svg)
