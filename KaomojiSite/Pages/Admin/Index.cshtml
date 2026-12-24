@@ -1,0 +1,43 @@
+﻿@page
+@model KaomojiSite.Pages.Admin.ModerationModel
+@{
+	ViewData["Title"] = "Moderation";
+}
+
+<h1>Pending submissions</h1>
+
+<form method="post" asp-page-handler="Logout" class="mod-header">
+    <span>Signed in as @User.Identity?.Name</span>
+    <button type="submit">Sign out</button>
+</form>
+
+@if (Model.Pending.Count == 0)
+{
+    <p>Nothing waiting for review.</p>
+}
+else
+{
+    <table class="mod-table">
+        <thead>
+            <tr><th>Face</th><th>Category</th><th>Tags</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var p in Model.Pending)
+            {
+                <tr>
+                    <td class="mod-face">@p.Text</td>
+                    <td>@p.CategoryName</td>
+                    <td>@p.Tags</td>
+                    <td>
+                        <form method="post" class="mod-actions">
+                            <input type="hidden" name="id" value="@p.Id" />
+                            <button type="submit" asp-page-handler="Approve">Approve</button>
+                            <button type="submit" asp-page-handler="Reject">Reject</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+}

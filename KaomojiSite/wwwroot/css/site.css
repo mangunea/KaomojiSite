@@ -126,3 +126,30 @@ body {
     position: absolute;
     left: -9999px;
 }
+
+.mod-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.mod-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+    .mod-table th, .mod-table td {
+        text-align: left;
+        padding: 0.6rem;
+        border-bottom: 1px solid #ddd;
+    }
+
+.mod-face {
+    font-size: 1.2rem;
+}
+
+.mod-actions {
+    display: flex;
+    gap: 0.5rem;
+}
