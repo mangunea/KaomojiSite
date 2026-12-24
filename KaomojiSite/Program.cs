@@ -1,12 +1,50 @@
 using System.Threading.RateLimiting;
 using KaomojiSite.Data;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
+using AspNet.Security.OAuth.GitHub;
+using Microsoft.AspNetCore.Authentication.Cookies;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddRazorPages();
+builder.Services.AddRazorPages(options =>
+{
+    // Every page in Pages/Admin requires the "Admin" policy by default,
+    // so a new admin page can't be accidentally left public.
+    options.Conventions.AuthorizeFolder("/Admin", "Admin");
+});
 
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = GitHubAuthenticationDefaults.AuthenticationScheme;
+})
+.AddCookie(options =>
+{
+    options.AccessDeniedPath = "/AccessDenied";
+    options.Cookie.HttpOnly = true;                       // not readable by JavaScript
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always; // only sent over HTTPS
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.ExpireTimeSpan = TimeSpan.FromHours(8);
+})
+.AddGitHub(options =>
+{
+    // Placeholders keep the app starting when secrets aren't configured
+    // (for example in tests); signing in simply fails at GitHub instead.
+    options.ClientId = builder.Configuration["GitHub:ClientId"] ?? "not-configured";
+    options.ClientSecret = builder.Configuration["GitHub:ClientSecret"] ?? "not-configured";
+});
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("Admin", policy => policy
+        .RequireAuthenticatedUser()
+        .RequireAssertion(ctx => string.Equals(
+            ctx.User.FindFirstValue(ClaimTypes.Name),          // the GitHub username
+            builder.Configuration["Admin:GitHubLogin"],
+            StringComparison.OrdinalIgnoreCase)));
+});
 //sqlite database
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Default")));
@@ -59,6 +97,7 @@ app.UseHttpsRedirection();
 app.UseRouting();
 app.UseRateLimiter();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
