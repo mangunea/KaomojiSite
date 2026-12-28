@@ -46,7 +46,6 @@ builder.Services.AddAuthorization(options =>
             StringComparison.OrdinalIgnoreCase)));
 });
 
-builder.Services.AddHealthChecks();
 
 var provider = builder.Configuration["Database:Provider"] ?? "Sqlite";
 var connectionString = builder.Configuration.GetConnectionString("Default");
@@ -65,6 +64,32 @@ else
     builder.Services.AddDbContext<AppDbContext>(options =>
         options.UseSqlite(connectionString));
 }
+
+builder.Services.AddHealthChecks();
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+    options.AddPolicy("submit", httpContext =>
+    {
+        // Only count form submissions. Viewing the page is never limited.
+        if (!HttpMethods.IsPost(httpContext.Request.Method))
+        {
+            return RateLimitPartition.GetNoLimiter("not-a-post");
+        }
+
+        // One counter per visitor IP: 5 submissions per hour.
+        return RateLimitPartition.GetFixedWindowLimiter(
+            httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5,
+                Window = TimeSpan.FromHours(1),
+                QueueLimit = 0
+            });
+    });
+});
 
 var app = builder.Build();
 
@@ -97,7 +122,6 @@ app.MapStaticAssets();
 app.MapRazorPages()
    .WithStaticAssets();
 app.MapHealthChecks("/healthz");
-
 app.Run();
 // Lets the test project start the real app in memory (WebApplicationFactory<Program>).
 public partial class Program { }

@@ -93,5 +93,11 @@ namespace KaomojiSite.Tests
             Assert.DoesNotContain("PENDING-TEST", await GetHtmlAsync("/kaomoji/happy"));
             Assert.DoesNotContain("PENDING-TEST", await GetHtmlAsync("/search?q=test"));
         }
-     }
+        [Fact]
+        public async Task Health_endpoint_reports_healthy()
+        {
+            var response = await _app.CreateClient().GetAsync("/healthz");
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        }
+    }
 }
