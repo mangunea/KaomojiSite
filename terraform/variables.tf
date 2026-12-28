@@ -9,3 +9,9 @@ variable "app_name" {
   type        = string
   default     = "kaomoji"
 }
+
+variable "container_image" {
+  description = "Full image reference for the web app."
+  type        = string
+  default     = "ghcr.io/mangunea/kaomojisite:latest"
+}

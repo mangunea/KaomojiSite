@@ -75,3 +75,107 @@ resource "azurerm_mssql_firewall_rule" "allow_azure_services" {
   start_ip_address = "0.0.0.0"
   end_ip_address   = "0.0.0.0"
 }
+
+# Where the app's logs go. The daily cap keeps it inside the free allowance.
+resource "azurerm_log_analytics_workspace" "main" {
+  name                = "log-${var.app_name}"
+  location            = azurerm_resource_group.main.location
+  resource_group_name = azurerm_resource_group.main.name
+  sku                 = "PerGB2018"
+  retention_in_days   = 30
+  daily_quota_gb      = 0.1
+
+  tags = azurerm_resource_group.main.tags
+}
+
+# The shared environment Container Apps run in (the pay-per-use "consumption" kind).
+resource "azurerm_container_app_environment" "main" {
+  name                       = "cae-${var.app_name}"
+  location                   = azurerm_resource_group.main.location
+  resource_group_name        = azurerm_resource_group.main.name
+  log_analytics_workspace_id = azurerm_log_analytics_workspace.main.id
+
+  tags = azurerm_resource_group.main.tags
+}
+
+locals {
+  # The database connection string, assembled from the pieces Terraform already knows.
+  # The password is generated, so nobody ever types it. Terraform treats it as sensitive.
+  sql_connection_string = "Server=tcp:${azurerm_mssql_server.main.fully_qualified_domain_name},1433;Initial Catalog=${azapi_resource.sql_database.name};User ID=${azurerm_mssql_server.main.administrator_login};Password=${random_password.sql_admin.result};Encrypt=True;TrustServerCertificate=False;Connection Timeout=60;"
+}
+
+resource "azurerm_container_app" "web" {
+  name                         = "ca-${var.app_name}-web"
+  container_app_environment_id = azurerm_container_app_environment.main.id
+  resource_group_name          = azurerm_resource_group.main.name
+  revision_mode                = "Single"
+
+  tags = azurerm_resource_group.main.tags
+
+  # Stored as an encrypted secret and passed to the app as a setting.
+  secret {
+    name  = "sql-connection-string"
+    value = local.sql_connection_string
+  }
+
+  ingress {
+    external_enabled = true
+    target_port      = 8080
+    transport        = "auto"
+
+    traffic_weight {
+      latest_revision = true
+      percentage      = 100
+    }
+  }
+
+  template {
+    # Scale to zero when idle: this is what keeps it inside the free allowance.
+    # Max 1 copy: protects the free limits, and means only one copy runs migrations.
+    min_replicas = 0
+    max_replicas = 1
+
+    container {
+      name   = "web"
+      image  = var.container_image
+      cpu    = 0.25
+      memory = "0.5Gi"
+
+      env {
+        name        = "ConnectionStrings__Default"
+        secret_name = "sql-connection-string"
+      }
+
+      env {
+        name  = "Database__Provider"
+        value = "SqlServer"
+      }
+
+      # Tells the app to trust the platform's HTTPS proxy headers.
+      env {
+        name  = "ASPNETCORE_FORWARDEDHEADERS_ENABLED"
+        value = "true"
+      }
+
+      # Gives the app time to start: it applies database migrations first,
+      # and a sleeping serverless database can take about a minute to wake.
+      startup_probe {
+        transport               = "HTTP"
+        port                    = 8080
+        path                    = "/healthz"
+        interval_seconds        = 30
+        timeout                 = 5
+        failure_count_threshold = 10
+      }
+
+      liveness_probe {
+        transport               = "HTTP"
+        port                    = 8080
+        path                    = "/healthz"
+        interval_seconds        = 30
+        timeout                 = 5
+        failure_count_threshold = 3
+      }
+    }
+  }
+}

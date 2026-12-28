@@ -9,3 +9,7 @@ output "sql_server_fqdn" {
 output "sql_database_name" {
   value = azapi_resource.sql_database.name
 }
+
+output "app_url" {
+  value = "https://${azurerm_container_app.web.ingress[0].fqdn}"
+}
