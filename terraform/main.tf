@@ -203,7 +203,7 @@ resource "azurerm_federated_identity_credential" "github" {
   parent_id           = azurerm_user_assigned_identity.deploy.id
   audience            = ["api://AzureADTokenExchange"]
   issuer              = "https://token.actions.githubusercontent.com"
-  subject             = "repo:${var.github_repo}:ref:refs/heads/${var.github_branch}"
+  subject             = "repo:${var.github_oidc_repo}:ref:refs/heads/${var.github_branch}"
 }
 
 # What the identity may do: manage resources in this project's resource group only.
