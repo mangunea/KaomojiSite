@@ -1,7 +1,7 @@
 variable "location" {
   description = "Azure region for all resources."
   type        = string
-  default     = "canadacentral"
+  default     = "canadaeast"
 }
 
 variable "app_name" {
