@@ -15,3 +15,15 @@ variable "container_image" {
   type        = string
   default     = "ghcr.io/mangunea/kaomojisite:latest"
 }
+
+variable "github_repo" {
+  description = "GitHub repo allowed to deploy, as mangunea/KaomojiSite (exact capitalization)."
+  type        = string
+  default     = "mangunea/KaomojiSite"
+}
+
+variable "github_branch" {
+  description = "Branch allowed to deploy."
+  type        = string
+  default     = "master"
+}

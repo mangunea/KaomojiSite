@@ -129,6 +129,11 @@ resource "azurerm_container_app" "web" {
     }
   }
 
+  lifecycle {
+    # The pipeline updates the image on every deploy. Don't let Terraform revert it.
+    ignore_changes = [template[0].container[0].image]
+  }
+
   template {
     # Scale to zero when idle: this is what keeps it inside the free allowance.
     # Max 1 copy: protects the free limits, and means only one copy runs migrations.
@@ -178,4 +183,32 @@ resource "azurerm_container_app" "web" {
       }
     }
   }
+}
+
+data "azurerm_client_config" "current" {}
+
+# The identity the pipeline signs in as. It has no password or key.
+resource "azurerm_user_assigned_identity" "deploy" {
+  name                = "id-${var.app_name}-deploy"
+  location            = azurerm_resource_group.main.location
+  resource_group_name = azurerm_resource_group.main.name
+
+  tags = azurerm_resource_group.main.tags
+}
+
+# Azure will accept GitHub's sign-in proof only for this exact repo and branch.
+resource "azurerm_federated_identity_credential" "github" {
+  name                = "github-${var.github_branch}"
+  resource_group_name = azurerm_resource_group.main.name
+  parent_id           = azurerm_user_assigned_identity.deploy.id
+  audience            = ["api://AzureADTokenExchange"]
+  issuer              = "https://token.actions.githubusercontent.com"
+  subject             = "repo:${var.github_repo}:ref:refs/heads/${var.github_branch}"
+}
+
+# What the identity may do: manage resources in this project's resource group only.
+resource "azurerm_role_assignment" "deploy" {
+  scope                = azurerm_resource_group.main.id
+  role_definition_name = "Contributor"
+  principal_id         = azurerm_user_assigned_identity.deploy.principal_id
 }
