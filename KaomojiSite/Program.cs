@@ -45,33 +45,26 @@ builder.Services.AddAuthorization(options =>
             builder.Configuration["Admin:GitHubLogin"],
             StringComparison.OrdinalIgnoreCase)));
 });
-//sqlite database
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("Default")));
 
-builder.Services.AddRateLimiter(options =>
+builder.Services.AddHealthChecks();
+
+var provider = builder.Configuration["Database:Provider"] ?? "Sqlite";
+var connectionString = builder.Configuration.GetConnectionString("Default");
+
+if (provider.Equals("SqlServer", StringComparison.OrdinalIgnoreCase))
 {
-    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    builder.Services.AddDbContext<SqlServerAppDbContext>(options =>
+        // Retries briefly on transient errors, such as a serverless database waking up.
+        options.UseSqlServer(connectionString, sql => sql.EnableRetryOnFailure()));
 
-    options.AddPolicy("submit", httpContext =>
-    {
-        // Only count form submissions. Viewing the page is never limited.
-        if (!HttpMethods.IsPost(httpContext.Request.Method))
-        {
-            return RateLimitPartition.GetNoLimiter("not-a-post");
-        }
-
-        // One counter per visitor IP: 5 submissions per hour.
-        return RateLimitPartition.GetFixedWindowLimiter(
-            httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-            _ => new FixedWindowRateLimiterOptions
-            {
-                PermitLimit = 5,
-                Window = TimeSpan.FromHours(1),
-                QueueLimit = 0
-            });
-    });
-});
+    // All your pages ask for AppDbContext, so hand them the SQL Server one.
+    builder.Services.AddScoped<AppDbContext>(sp => sp.GetRequiredService<SqlServerAppDbContext>());
+}
+else
+{
+    builder.Services.AddDbContext<AppDbContext>(options =>
+        options.UseSqlite(connectionString));
+}
 
 var app = builder.Build();
 
@@ -103,6 +96,7 @@ app.UseAuthorization();
 app.MapStaticAssets();
 app.MapRazorPages()
    .WithStaticAssets();
+app.MapHealthChecks("/healthz");
 
 app.Run();
 // Lets the test project start the real app in memory (WebApplicationFactory<Program>).

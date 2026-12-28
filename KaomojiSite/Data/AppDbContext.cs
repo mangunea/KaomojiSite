@@ -7,6 +7,9 @@ namespace KaomojiSite.Data
     {
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
+        // Lets a derived context (SqlServerAppDbContext) pass its own options type.
+        protected AppDbContext(DbContextOptions options) : base(options) { }
+
         //row for each category and kaomoji
 
         public DbSet<Category> Categories => Set<Category>();
