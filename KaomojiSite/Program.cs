@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using AspNet.Security.OAuth.GitHub;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.DataProtection;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -64,6 +65,12 @@ else
     builder.Services.AddDbContext<AppDbContext>(options =>
         options.UseSqlite(connectionString));
 }
+
+// Keep the security keys in the database so restarts and new deployments
+// don't invalidate forms and sign-in cookies.
+builder.Services.AddDataProtection()
+    .SetApplicationName("KaomojiSite")
+    .PersistKeysToDbContext<AppDbContext>();
 
 builder.Services.AddHealthChecks();
 

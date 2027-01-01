@@ -1,9 +1,10 @@
 ﻿using KaomojiSite.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 
 namespace KaomojiSite.Data
 {
-    public class AppDbContext : DbContext
+    public class AppDbContext : DbContext, IDataProtectionKeyContext
     {
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
@@ -14,6 +15,9 @@ namespace KaomojiSite.Data
 
         public DbSet<Category> Categories => Set<Category>();
         public DbSet<Kaomoji> Kaomojis => Set<Kaomoji>();
+
+        // Table that holds ASP.NET's security keys, so they survive restarts.
+        public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

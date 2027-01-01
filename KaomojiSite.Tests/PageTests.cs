@@ -99,5 +99,17 @@ namespace KaomojiSite.Tests
             var response = await _app.CreateClient().GetAsync("/healthz");
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         }
+
+        [Fact]
+        public async Task Forms_store_their_security_keys_in_the_database()
+        {
+            // Loading the form creates a hidden security token, which needs a key.
+            var html = await GetHtmlAsync("/submit");
+            Assert.Contains("__RequestVerificationToken", html);
+
+            using var scope = _app.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            Assert.True(await db.DataProtectionKeys.AnyAsync());
+        }
     }
 }
